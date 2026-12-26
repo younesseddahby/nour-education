@@ -1,0 +1,114 @@
+/**
+ * Schéma PostgreSQL (Drizzle). Chaque table métier porte centre_id :
+ * l'isolation multi-centre est structurelle, et chaque requête du
+ * repository filtre dessus. Voir aussi db/schema.sql (lisible).
+ */
+import {
+  boolean, date, index, integer, jsonb, numeric, pgTable, text,
+  timestamp, uniqueIndex, uuid,
+} from "drizzle-orm/pg-core";
+
+export const centres = pgTable("centres", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: text("name").notNull(),
+  slug: text("slug").notNull().unique(),
+  city: text("city").notNull().default(""),
+  description: text("description").notNull().default(""),
+  isDemo: boolean("is_demo").notNull().default(false),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const users = pgTable("users", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  centreId: uuid("centre_id").notNull().references(() => centres.id, { onDelete: "cascade" }),
+  email: text("email").notNull().unique(),
+  name: text("name").notNull(),
+  role: text("role").notNull().default("admin"), // admin | enseignant | eleve
+  studentId: uuid("student_id").references(() => students.id, { onDelete: "set null" }),
+  passwordHash: text("password_hash").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  index("users_centre_idx").on(t.centreId),
+  uniqueIndex("users_student_id_unique").on(t.studentId),
+]);
+
+export const sessions = pgTable("sessions", {
+  id: text("id").primaryKey(), // sha256 du jeton de session
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index("sessions_user_idx").on(t.userId)]);
+
+export const teachers = pgTable("teachers", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  centreId: uuid("centre_id").notNull().references(() => centres.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  languages: jsonb("languages").$type<string[]>().notNull().default([]),
+  email: text("email").notNull().default(""),
+}, (t) => [index("teachers_centre_idx").on(t.centreId)]);
+
+export const groups = pgTable("groups", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  centreId: uuid("centre_id").notNull().references(() => centres.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  language: text("language").notNull(),
+  level: text("level").notNull(), // A1..C1
+  teacherId: uuid("teacher_id").references(() => teachers.id, { onDelete: "set null" }),
+  room: text("room").notNull().default(""),
+  capacity: integer("capacity").notNull(),
+}, (t) => [index("groups_centre_idx").on(t.centreId)]);
+
+export const students = pgTable("students", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  centreId: uuid("centre_id").notNull().references(() => centres.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  groupId: uuid("group_id").references(() => groups.id, { onDelete: "set null" }),
+  phone: text("phone").notNull().default(""),
+  enrolledOn: date("enrolled_on").notNull(),
+  source: text("source").notNull().default("manuel"), // manuel|test|reservation|inscription|demo
+}, (t) => [index("students_centre_idx").on(t.centreId), index("students_group_idx").on(t.groupId)]);
+
+export const slots = pgTable("slots", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  centreId: uuid("centre_id").notNull().references(() => centres.id, { onDelete: "cascade" }),
+  groupId: uuid("group_id").notNull().references(() => groups.id, { onDelete: "cascade" }),
+  weekday: integer("weekday").notNull(), // 0 = lundi
+  start: text("start").notNull(), // HH:MM
+  end: text("end").notNull(),
+}, (t) => [index("slots_centre_idx").on(t.centreId)]);
+
+export const attendance = pgTable("attendance", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  centreId: uuid("centre_id").notNull().references(() => centres.id, { onDelete: "cascade" }),
+  studentId: uuid("student_id").notNull().references(() => students.id, { onDelete: "cascade" }),
+  sessionDate: date("session_date").notNull(),
+  present: boolean("present").notNull(),
+}, (t) => [
+  index("attendance_centre_idx").on(t.centreId),
+  uniqueIndex("attendance_student_date_uq").on(t.studentId, t.sessionDate),
+]);
+
+export const payments = pgTable("payments", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  centreId: uuid("centre_id").notNull().references(() => centres.id, { onDelete: "cascade" }),
+  studentId: uuid("student_id").notNull().references(() => students.id, { onDelete: "cascade" }),
+  amount: numeric("amount", { precision: 12, scale: 2 }).notNull(), // saisi par l'utilisateur
+  label: text("label").notNull().default(""),
+  dueDate: date("due_date").notNull(),
+  paidOn: date("paid_on"),
+}, (t) => [index("payments_centre_idx").on(t.centreId)]);
+
+export const leads = pgTable("leads", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  centreId: uuid("centre_id").notNull().references(() => centres.id, { onDelete: "cascade" }),
+  kind: text("kind").notNull(), // test | reservation | inscription
+  status: text("status").notNull().default("nouveau"), // nouveau|contacte|converti|archive
+  studentName: text("student_name").notNull(),
+  parentName: text("parent_name").notNull().default(""),
+  phone: text("phone").notNull().default(""),
+  email: text("email").notNull().default(""),
+  detail: jsonb("detail").$type<Record<string, unknown>>().notNull().default({}),
+  reference: text("reference").notNull(),
+  convertedStudentId: uuid("converted_student_id").references(() => students.id, { onDelete: "set null" }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index("leads_centre_idx").on(t.centreId)]);

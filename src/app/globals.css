@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #0c2b2e;
+  --color-teal-deep: #0e4f4a;
+  --color-teal: #147d74;
+  --color-teal-soft: #e3f0ee;
+  --color-saffron: #e8a33d;
+  --color-saffron-soft: #fdf3e0;
+  --color-paper: #faf7f0;
+  --color-clay: #c25e3a;
+  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --font-sans: ui-sans-system, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+/* Motif zellige discret (CSS pur, aucune image externe) */
+.zellige {
+  background-color: var(--color-teal-deep);
+  background-image:
+    radial-gradient(circle at 25% 25%, rgba(232, 163, 61, 0.22) 2px, transparent 3px),
+    radial-gradient(circle at 75% 75%, rgba(255, 255, 255, 0.14) 2px, transparent 3px),
+    linear-gradient(45deg, rgba(255, 255, 255, 0.05) 25%, transparent 25%, transparent 75%, rgba(255, 255, 255, 0.05) 75%),
+    linear-gradient(-45deg, rgba(255, 255, 255, 0.05) 25%, transparent 25%, transparent 75%, rgba(255, 255, 255, 0.05) 75%);
+  background-size: 44px 44px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-saffron);
+  outline-offset: 2px;
+}
+
+input, select, textarea {
+  background: white;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}

@@ -1,0 +1,49 @@
+/**
+ * Sélection du repository : PostgreSQL réel si DATABASE_URL est définie,
+ * sinon mémoire locale (mode démo étiqueté, jamais présenté comme prod).
+ */
+import { hashPassword } from "../auth";
+import { MemoryRepository } from "./memory";
+import { PostgresRepository } from "./postgres";
+import type { Repository } from "./repository";
+import {
+  DEMO_STUDENT_PASSWORD, ensureDemoCentre, ensureDemoStudentAccount,
+} from "./seed-demo";
+
+const globalStore = globalThis as unknown as { __peRepo?: Repository };
+
+export function isDemoMode(): boolean {
+  return !process.env.DATABASE_URL;
+}
+
+export function getRepo(): Repository {
+  if (!globalStore.__peRepo) {
+    const url = process.env.DATABASE_URL;
+    globalStore.__peRepo = url
+      ? new PostgresRepository(url)
+      : new MemoryRepository();
+  }
+  return globalStore.__peRepo;
+}
+
+let demoReady: Promise<void> | null = null;
+
+/** Garantit l'existence du centre démo fictif (idempotent). */
+export function ensureDemo(): Promise<void> {
+  if (!demoReady) {
+    demoReady = (async () => {
+      // Mot de passe démo inutilisable pour se connecter : l'accès démo
+      // passe uniquement par le bouton « Essayer la démo ».
+      const hash = await hashPassword(
+        `demo-${Math.random().toString(36)}-${Date.now()}`,
+      );
+      await ensureDemoCentre(getRepo(), hash);
+      await ensureDemoStudentAccount(
+        getRepo(), await hashPassword(DEMO_STUDENT_PASSWORD));
+    })().catch((err) => {
+      demoReady = null;
+      throw err;
+    });
+  }
+  return demoReady;
+}

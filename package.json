@@ -1,0 +1,44 @@
+{
+  "dependencies": {
+    "@neondatabase/serverless": "1.0.2",
+    "bcryptjs": "3.0.2",
+    "drizzle-orm": "0.44.7",
+    "next": "15.5.31",
+    "react": "19.1.2",
+    "react-dom": "19.1.2",
+    "recharts": "3.3.0",
+    "zod": "3.25.76"
+  },
+  "description": "Plateforme multi-centre d'enseignement : vitrine, test de niveau, réservation vocale et back-office (Kalima + Manara + Sawtna).",
+  "devDependencies": {
+    "@eslint/eslintrc": "3.3.1",
+    "@tailwindcss/postcss": "4.1.16",
+    "@types/node": "24.10.1",
+    "@types/react": "19.1.13",
+    "@types/react-dom": "19.1.9",
+    "drizzle-kit": "0.31.5",
+    "eslint": "9.39.1",
+    "eslint-config-next": "15.5.31",
+    "postcss": "8.5.6",
+    "tailwindcss": "4.1.16",
+    "typescript": "5.9.3",
+    "vitest": "3.2.4"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "name": "plateforme-education",
+  "private": true,
+  "scripts": {
+    "build": "next build",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:push": "drizzle-kit push",
+    "dev": "next dev",
+    "start": "next start",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint ."
+  },
+  "version": "1.0.0"
+}

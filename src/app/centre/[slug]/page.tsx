@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ensureDemo, getRepo } from "@/lib/db";
-import { fillRate, WEEKDAYS } from "@/lib/domain/kalima";
+import { WEEKDAYS } from "@/lib/domain/kalima";
 
 export const dynamic = "force-dynamic";
 
@@ -14,8 +14,6 @@ export default async function CentrePage({
   const centre = await repo.findCentreBySlug(slug);
   if (!centre) notFound();
   const data = await repo.getCentreData(centre.id);
-  const teacherName = (id: string | null) =>
-    data.teachers.find((t) => t.id === id)?.name ?? "À confirmer";
 
   return (
     <div className="space-y-10">
@@ -57,24 +55,16 @@ export default async function CentrePage({
                 <li key={g.id} className="rounded-2xl border border-teal-deep/15 bg-white p-5 shadow-sm">
                   <h3 className="font-display text-lg font-bold text-teal-deep">{g.name}</h3>
                   <p className="mt-1 text-sm text-ink/75">
-                    {g.language} · niveau {g.level} · {teacherName(g.teacherId)}
-                    {g.room ? ` · ${g.room}` : ""}
+                    {g.language} · niveau {g.level}
                   </p>
                   <p className="mt-2 text-sm">
                     {slots.length > 0
                       ? slots.map((s) => `${WEEKDAYS[s.weekday]} ${s.start}–${s.end}`).join(" · ")
                       : "Horaires à confirmer"}
                   </p>
-                  <div className="mt-3" aria-label={`Remplissage ${enrolled} sur ${g.capacity}`}>
-                    <div className="h-2 rounded-full bg-teal-soft">
-                      <div className="h-2 rounded-full bg-teal"
-                        style={{ width: `${Math.min(100, fillRate(data, g) * 100)}%` }} />
-                    </div>
-                    <p className="mt-1 text-xs text-ink/60">
-                      {enrolled}/{g.capacity} places
-                      {enrolled >= g.capacity ? " — complet" : ""}
-                    </p>
-                  </div>
+                  <p className="mt-3 text-xs font-semibold text-ink/60">
+                    {enrolled >= g.capacity ? "Groupe complet" : "Places disponibles"}
+                  </p>
                 </li>
               );
             })}

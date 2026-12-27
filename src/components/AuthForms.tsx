@@ -2,7 +2,6 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { DemoButton } from "./LogoutButton";
 
 const inputCls =
   "w-full rounded-xl border border-teal-deep/25 px-4 py-2.5 focus:border-teal";
@@ -51,7 +50,6 @@ export function LoginForm() {
       <button disabled={busy} className="w-full rounded-full bg-teal-deep py-3 font-semibold text-white hover:bg-teal disabled:opacity-60">
         {busy ? "Connexion…" : "Se connecter"}
       </button>
-      <DemoButton className="w-full rounded-full border-2 border-saffron py-3 font-semibold text-ink hover:bg-saffron-soft" />
     </form>
   );
 }
@@ -64,7 +62,7 @@ export function RegisterForm() {
         <label className={labelCls} htmlFor="centreName">Nom du centre</label>
         <input id="centreName" name="centreName" required minLength={2} className={inputCls}
           placeholder="Ex. Centre Les Oliviers" />
-        <p className="mt-1 text-xs text-ink/60">Sa vitrine publique sera créée automatiquement.</p>
+        <p className="mt-1 text-xs text-ink/60">Son espace privé sera créé automatiquement.</p>
       </div>
       <div>
         <label className={labelCls} htmlFor="city">Ville</label>

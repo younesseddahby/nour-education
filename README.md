@@ -61,12 +61,10 @@ relais côté centre.
 - **Comptes** : inscription/connexion, mots de passe hachés avec bcrypt,
   sessions opaques en cookie `httpOnly` (seul le SHA-256 du jeton est
   stocké en base), expiration 7 jours.
-- **Mode démo** : bouton « Essayer la démo » sans inscription, sur un
-  centre 100 % fictif clairement étiqueté (81 étudiants « Exemple »,
-  montants d'exemple), jamais mélangé aux données réelles. Un **compte
-  élève fictif** permet aussi d'essayer l'espace élève en un clic
-  depuis `/connexion` (eleve@plateforme-education.local /
-  demo-eleve-2026, données fictives uniquement).
+- **Confidentialité publique** : la page d'accueil ne liste aucun centre
+  inscrit. Aucune session démo publique n'est créée sans authentification ;
+  les données des centres, élèves, demandes et paiements restent dans les
+  espaces privés protégés par rôle.
 - **Anti-abus basique** sur les formulaires publics : honeypot,
   consentement explicite, validation serveur complète (le score du test
   est re-noté côté serveur, le créneau de réservation re-vérifié),
@@ -143,13 +141,12 @@ npm install
 npm run dev        # http://localhost:3000 — mode démo local sans base
 ```
 
-Cliquez « Essayer la démo » pour entrer dans le back-office du centre
-fictif, ou « Créer mon centre » pour un centre vide à vous (en mémoire
-tant qu'aucune base n'est configurée). Parcours à essayer : vitrine démo
-→ « Demande d'inscription » → demande visible dans **Demandes** →
-conversion avec e-mail de compte élève → mot de passe temporaire affiché
-une fois → déconnexion → connexion avec ce compte → espace élève. Ou
-directement « Essayer l'espace élève (démo) » depuis `/connexion`.
+Cliquez « Créer mon centre » pour créer un centre à vous (en mémoire
+tant qu'aucune base n'est configurée), puis connectez-vous à son espace
+privé. Parcours à essayer : vitrine du centre → « Demande d'inscription »
+→ demande visible dans **Demandes** → conversion avec e-mail de compte
+élève → mot de passe temporaire affiché une fois → déconnexion →
+connexion avec ce compte → espace élève.
 
 ```bash
 npm test           # tests Vitest (moteurs, auth, isolation)

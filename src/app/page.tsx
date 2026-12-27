@@ -1,8 +1,4 @@
 import Link from "next/link";
-import { DemoButton } from "@/components/LogoutButton";
-import { ensureDemo, getRepo } from "@/lib/db";
-
-export const dynamic = "force-dynamic";
 
 const MODULES = [
   {
@@ -19,9 +15,7 @@ const MODULES = [
   },
 ];
 
-export default async function HomePage() {
-  await ensureDemo();
-  const centres = await getRepo().listCentres();
+export default function HomePage() {
   return (
     <div className="space-y-12">
       <section className="grid gap-8 md:grid-cols-[1.4fr_1fr] items-center">
@@ -37,14 +31,16 @@ export default async function HomePage() {
             ne voit jamais les données d'un autre centre.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <DemoButton className="rounded-full bg-teal-deep px-6 py-3 font-semibold text-white hover:bg-teal" />
-            <Link href="/inscription" className="rounded-full border-2 border-teal-deep px-6 py-3 font-semibold text-teal-deep hover:bg-teal-soft">
+            <Link href="/inscription" className="rounded-full bg-teal-deep px-6 py-3 font-semibold text-white hover:bg-teal">
               Créer mon centre
+            </Link>
+            <Link href="/connexion" className="rounded-full border-2 border-teal-deep px-6 py-3 font-semibold text-teal-deep hover:bg-teal-soft">
+              Se connecter
             </Link>
           </div>
           <p className="mt-3 text-sm text-ink/60">
-            La démo utilise un centre 100 % fictif, clairement étiqueté,
-            jamais mélangé aux données réelles.
+            Les centres inscrits et leurs données ne sont pas listés
+            publiquement : chaque centre garde son espace privé.
           </p>
         </div>
         <div className="zellige rounded-3xl p-6 text-white shadow-lg" aria-label="Parcours visiteur">
@@ -58,8 +54,8 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section aria-labelledby="modules">
-        <h2 id="modules" className="font-display text-3xl font-bold">Trois modules, une base partagée</h2>
+      <section id="modules" aria-labelledby="modules-title" className="scroll-mt-6">
+        <h2 id="modules-title" className="font-display text-3xl font-bold">Trois modules, une base partagée</h2>
         <div className="mt-6 grid gap-5 md:grid-cols-3">
           {MODULES.map((m) => (
             <article key={m.name} className="rounded-2xl border border-teal-deep/15 bg-white p-5 shadow-sm">
@@ -70,25 +66,6 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section aria-labelledby="centres">
-        <h2 id="centres" className="font-display text-3xl font-bold">Centres sur la plateforme</h2>
-        <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {centres.map((c) => (
-            <li key={c.id} className="rounded-2xl border border-teal-deep/15 bg-white p-5 shadow-sm">
-              <Link href={`/centre/${c.slug}`} className="font-display text-lg font-bold text-teal-deep hover:underline">
-                {c.name}
-              </Link>
-              {c.isDemo && (
-                <span className="ml-2 rounded-full bg-saffron-soft px-2 py-0.5 text-xs font-semibold text-clay">
-                  données fictives
-                </span>
-              )}
-              <p className="mt-1 text-sm text-ink/70">{c.city || "—"}</p>
-              <p className="mt-2 text-sm text-ink/80 line-clamp-3">{c.description}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
     </div>
   );
 }

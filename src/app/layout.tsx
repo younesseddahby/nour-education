@@ -29,7 +29,6 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
               Kalima · Manara · Sawtna — une seule plateforme
             </span>
             <nav className="ml-auto flex items-center gap-3 text-sm" aria-label="Navigation principale">
-              <Link className="hover:underline" href="/centre/centre-kalima-demo">Vitrine démo</Link>
               {user ? (
                 <>
                   <Link className="rounded-full bg-saffron px-4 py-1.5 font-semibold text-ink hover:brightness-110"
@@ -58,13 +57,50 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <main id="contenu" className="mx-auto w-full max-w-6xl px-4 py-8 flex-1">
           {children}
         </main>
-        <footer className="border-t border-teal-deep/15 py-6 text-center text-sm text-ink/70">
-          Nour Éducation — projet portfolio. Aucun prix imposé : les montants sont toujours saisis par le centre.
-          <p className="mt-2">
-            Conçu et développé par El Houssaine Benadou ·{" "}
-            <a className="underline underline-offset-2 hover:opacity-80" href="mailto:houssainebenadou@gmail.com">houssainebenadou@gmail.com</a>{" · "}
-            <a className="underline underline-offset-2 hover:opacity-80" href="https://github.com/houssainebenadou-bit" target="_blank" rel="noopener noreferrer">GitHub</a>
-          </p>
+        <footer className="bg-[#071f22] text-white">
+          <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-12 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
+            <div>
+              <Link href="/" className="font-display text-2xl font-bold tracking-tight">
+                Nour <span className="text-saffron">Éducation</span>
+              </Link>
+              <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/75">
+                La plateforme qui aide les centres d&apos;enseignement à
+                orienter les élèves, recevoir les demandes et organiser
+                leur activité au quotidien, en toute confidentialité.
+              </p>
+            </div>
+            <nav aria-label="Plateforme">
+              <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-saffron">Plateforme</h2>
+              <ul className="mt-4 space-y-2.5 text-sm text-white/80">
+                <li><Link className="hover:text-white hover:underline" href="/#modules">Fonctionnalités</Link></li>
+                <li><Link className="hover:text-white hover:underline" href="/inscription">Créer mon centre</Link></li>
+                <li><Link className="hover:text-white hover:underline" href="/connexion">Connexion</Link></li>
+              </ul>
+            </nav>
+            <nav aria-label="Espace">
+              <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-saffron">Espace</h2>
+              <ul className="mt-4 space-y-2.5 text-sm text-white/80">
+                <li><Link className="hover:text-white hover:underline" href="/app">Espace centre</Link></li>
+                <li><Link className="hover:text-white hover:underline" href="/espace-eleve">Espace élève</Link></li>
+                <li><Link className="hover:text-white hover:underline" href="/inscription">Inscrire un centre</Link></li>
+              </ul>
+            </nav>
+            <nav aria-label="Contact">
+              <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-saffron">Contact</h2>
+              <ul className="mt-4 space-y-2.5 text-sm text-white/80">
+                <li>
+                  <a className="hover:text-white hover:underline" href="https://github.com/houssainebenadou-bit" target="_blank" rel="noopener noreferrer">
+                    GitHub
+                  </a>
+                </li>
+              </ul>
+            </nav>
+          </div>
+          <div className="border-t border-white/10">
+            <p className="mx-auto w-full max-w-6xl px-4 py-5 text-xs text-white/60">
+              © 2026 Nour Éducation — Tous droits réservés.
+            </p>
+          </div>
         </footer>
       </body>
     </html>

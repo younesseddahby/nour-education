@@ -10,6 +10,16 @@ export const metadata: Metadata = {
   title: "Nour Éducation — plateforme pour centres d'enseignement",
   description:
     "Vitrine, test de niveau expliqué, réservation vocale et back-office complet pour centres de langues et de soutien scolaire. Multi-centre, données isolées.",
+  openGraph: {
+    title: "Nour Éducation — plateforme pour centres d'enseignement",
+    description:
+      "Orienter, recevoir les demandes et organiser un centre d'enseignement, en toute confidentialité.",
+    url: "https://nour-education-delta.vercel.app",
+    siteName: "Nour Éducation",
+    locale: "fr_FR",
+    type: "website",
+  },
+  twitter: { card: "summary", title: "Nour Éducation", description: "La plateforme des centres d'enseignement : orientation, réservation vocale, gestion complète." },
 };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
@@ -89,6 +99,11 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
               <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-saffron">Contact</h2>
               <ul className="mt-4 space-y-2.5 text-sm text-white/80">
                 <li>
+                  <a className="hover:text-white hover:underline" href="mailto:houssainebenadou@gmail.com">
+                    houssainebenadou@gmail.com
+                  </a>
+                </li>
+                <li>
                   <a className="hover:text-white hover:underline" href="https://github.com/houssainebenadou-bit" target="_blank" rel="noopener noreferrer">
                     GitHub
                   </a>
@@ -98,7 +113,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           </div>
           <div className="border-t border-white/10">
             <p className="mx-auto w-full max-w-6xl px-4 py-5 text-xs text-white/60">
-              © 2026 Nour Éducation — Tous droits réservés.
+              © 2026 El Houssaine Benadou — Nour Éducation. Tous droits réservés.
             </p>
           </div>
         </footer>

@@ -268,3 +268,18 @@ mêmes seuils et constantes — aucun chiffre n'est réinventé.
 ## Licence
 
 MIT — voir [LICENSE](LICENSE).
+
+---
+
+## Auteur
+
+| | |
+|---|---|
+| **Copyright** | © 2026 El Houssaine Benadou |
+| **Contact** | [houssainebenadou@gmail.com](mailto:houssainebenadou@gmail.com) |
+| **GitHub** | [github.com/houssainebenadou-bit](https://github.com/houssainebenadou-bit) |
+| **Application en ligne** | https://nour-education-delta.vercel.app |
+
+Projet conçu et dirigé par son auteur, développé avec l'assistance d'outils d'IA — les choix produit, la relecture et la validation sont les siens.
+
+**Vérifier en local :** `npm install` puis `npm run dev` (http://localhost:3000) · `npm test` · `npm run typecheck` · `npm run lint` · `npm run build`

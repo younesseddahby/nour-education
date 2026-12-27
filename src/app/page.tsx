@@ -66,6 +66,35 @@ export default function HomePage() {
         </div>
       </section>
 
+      <section aria-labelledby="faq-title" className="scroll-mt-6">
+        <h2 id="faq-title" className="font-display text-3xl font-bold">Questions fréquentes</h2>
+        <div className="mt-6 space-y-3">
+          {[
+            ["Mes données sont-elles visibles par les autres centres ?", "Non. Chaque centre inscrit a son espace privé et ses données isolées : les centres et leurs élèves ne sont jamais listés publiquement, et un admin ne voit jamais les données d'un autre centre."],
+            ["Faut-il un compte pour passer le test de niveau ?", "Non. Un parent ou un élève passe le test ou réserve une séance d'essai sans compte ; la demande qualifiée arrive ensuite dans le back-office du centre concerné."],
+            ["La réservation vocale remplace-t-elle le clavier ?", "Non, elle le complète : une phrase remplit les champs, chaque champ reste corrigeable, et le repli texte est complet si le micro n'est pas disponible."],
+            ["Combien ça coûte ?", "Aucun prix n'est affiché ici et aucun paiement n'est demandé sur ce site : la plateforme est présentée en accès libre pour découvrir et évaluer. Pour un déploiement dans votre centre, écrivez à l'adresse de contact en pied de page — réponse et conditions sur devis, sans engagement."],
+          ].map(([q, a]) => (
+            <details key={q} className="rounded-2xl border border-teal-deep/15 bg-white p-5 shadow-sm">
+              <summary className="cursor-pointer font-semibold text-teal-deep focus:outline-none focus-visible:ring-2 focus-visible:ring-teal rounded">{q}</summary>
+              <p className="mt-2 text-sm leading-relaxed text-ink/80">{a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      <section className="zellige rounded-3xl p-8 text-center text-white shadow-lg" aria-labelledby="cta-final">
+        <h2 id="cta-final" className="font-display text-3xl font-bold">Prêt à organiser votre centre ?</h2>
+        <p className="mx-auto mt-3 max-w-2xl text-sm text-white/85">
+          Créez votre centre, invitez vos enseignants, recevez vos premières demandes qualifiées.
+          Sans carte bancaire, sans engagement — vos données restent privées.
+        </p>
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <Link href="/inscription" className="rounded-full bg-saffron px-6 py-3 font-semibold text-ink hover:brightness-110">Créer mon centre</Link>
+          <Link href="/connexion" className="rounded-full border-2 border-white/70 px-6 py-3 font-semibold text-white hover:bg-white/10">Se connecter</Link>
+        </div>
+      </section>
+
     </div>
   );
 }

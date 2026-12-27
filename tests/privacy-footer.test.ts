@@ -29,7 +29,7 @@ describe("confidentialité publique et footer", () => {
     expect(html).toContain("Se connecter");
   });
 
-  it("le footer est professionnel, sans e-mail personnel ni portfolio", async () => {
+  it("le footer est professionnel, avec signature auteur et sans portfolio", async () => {
     const html = renderToStaticMarkup(
       await RootLayout({ children: createElement("p", null, "Contenu") }),
     );
@@ -37,9 +37,8 @@ describe("confidentialité publique et footer", () => {
     expect(html).toContain("Espace");
     expect(html).toContain("Contact");
     expect(html).toContain("GitHub");
-    expect(html).toContain("© 2026 Nour Éducation");
-    expect(html).not.toContain("houssainebenadou@gmail.com");
-    expect(html).not.toContain("El Houssaine Benadou");
+    expect(html).toContain("© 2026 El Houssaine Benadou");
+    expect(html).toContain("houssainebenadou@gmail.com");
     expect(html.toLowerCase()).not.toContain("projet portfolio");
     expect(html).not.toContain("Vitrine démo");
   });

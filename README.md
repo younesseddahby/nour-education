@@ -4,8 +4,16 @@
 
 **Auteur :** El Houssaine Benadou — https://github.com/houssainebenadou-bit
 
-Une seule plateforme multi-centre qui combine trois modules construits et
-testés en phase 1, désormais reliés par une base de données partagée :
+> **Projet étudiant gratuit, sans offre commerciale.** Rien n'est vendu ici :
+> aucun prix, aucun paiement. Code source public sous licence MIT.
+> Confidentialité : page [`/confidentialite`](https://nour-education-delta.vercel.app/confidentialite)
+> de l'application (données, stockage, cookies, suppression).
+
+![Page d'accueil de Nour Éducation](docs/screenshot.png)
+
+Une seule plateforme multi-centre qui combine trois modules — d'abord
+prototypés et testés en Python, puis portés en TypeScript — reliés par une
+base de données partagée :
 
 - **Manara** — orientation et test de niveau : 8 questions adaptées à la
   matière (mathématiques, français, physique-chimie, anglais) et au niveau
@@ -69,7 +77,7 @@ relais côté centre.
   consentement explicite, validation serveur complète (le score du test
   est re-noté côté serveur, le créneau de réservation re-vérifié),
   limitation de débit par IP.
-- **Alertes calculées** (mêmes seuils que la phase 1) : groupe presque
+- **Alertes calculées** (mêmes seuils que le prototype Python initial) : groupe presque
   plein (≥ 85 %), complet, remplissage faible (< 40 %), absences répétées
   (≥ 3), paiement en retard, échéance proche (≤ 7 jours), conflits
   d'emploi du temps (même enseignant ou même salle).
@@ -95,7 +103,7 @@ Versions épinglées dans `package.json`, `package-lock.json` commité.
 ### Architecture en couches
 
 ```
-src/lib/domain/   Moteurs purs portés de la phase 1 (kalima, manara, sawtna) + types
+src/lib/domain/   Moteurs purs (kalima, manara, sawtna) + types
 src/lib/db/       Interface Repository + implémentation PostgreSQL (Drizzle)
                   + implémentation mémoire (démo locale et tests) + seed démo
 src/lib/          Auth (bcrypt, sessions), services (slug, anti-abus), session serveur
@@ -207,7 +215,10 @@ valeur secrète.
 ## Tests et vérification
 
 `npm run lint` (ESLint, config Next), `npm run typecheck` (tsc strict) et
-`npm run build` passent. `npm test` — 26 tests Vitest :
+`npm run build` passent. Une CI GitHub Actions
+([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) rejoue
+`npm ci`, les tests, le lint, le typecheck et le build à chaque push sur
+`main` — sans `DATABASE_URL` (mode démo local en mémoire), donc sans secret. `npm test` — 30 tests Vitest :
 
 - **Kalima** : statuts de paiement, dashboard, alertes (groupe complet,
   absences, retard, remplissage), conflits enseignant/salle, recherche
@@ -233,8 +244,8 @@ valeur secrète.
   réinitialisation coupant les sessions ; compte élève démo idempotent
   même quand le centre démo existe déjà.
 
-Les moteurs sont les ports TypeScript des moteurs Python de phase 1
-(Kalima 31 tests, Manara 21 tests, Sawtna 17 tests en phase 1), avec les
+Les moteurs sont les ports TypeScript de prototypes Python initiaux
+(Kalima 31 tests, Manara 21 tests, Sawtna 17 tests côté prototype), avec les
 mêmes seuils et constantes — aucun chiffre n'est réinventé.
 
 ## Limites honnêtes
@@ -251,8 +262,8 @@ mêmes seuils et constantes — aucun chiffre n'est réinventé.
   déterministes, pas un modèle de langage.
 - **Test de niveau** : estimation d'orientation (confiance « moyenne »
   affichée), banque de 50 questions rédigées pour le projet, pas un
-  référentiel officiel. La banque est publique côté navigateur (comme en
-  phase 1) ; le score est re-noté côté serveur mais ce n'est pas un
+  référentiel officiel. La banque est publique côté navigateur ; le score
+  est re-noté côté serveur mais ce n'est pas un
   examen surveillé.
 - **Paiements** : suivi et relances uniquement, aucun encaissement en
   ligne, aucun tarif imposé.

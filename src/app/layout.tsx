@@ -99,9 +99,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
               <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-saffron">Contact</h2>
               <ul className="mt-4 space-y-2.5 text-sm text-white/80">
                 <li>
-                  <a className="hover:text-white hover:underline" href="mailto:houssainebenadou@gmail.com">
-                    houssainebenadou@gmail.com
-                  </a>
+                  <Link className="hover:text-white hover:underline" href="/confidentialite">
+                    Confidentialité
+                  </Link>
                 </li>
                 <li>
                   <a className="hover:text-white hover:underline" href="https://github.com/houssainebenadou-bit" target="_blank" rel="noopener noreferrer">
@@ -113,7 +113,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           </div>
           <div className="border-t border-white/10">
             <p className="mx-auto w-full max-w-6xl px-4 py-5 text-xs text-white/60">
-              © 2026 El Houssaine Benadou — Nour Éducation. Tous droits réservés.
+              © 2026 Nour Éducation — projet étudiant gratuit, code source sous licence MIT.
             </p>
           </div>
         </footer>

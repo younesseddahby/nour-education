@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { InscriptionForm } from "@/components/InscriptionForm";
+import { cardCls, Icon, Pill } from "@/components/ui";
 import { ensureDemo, getRepo } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
@@ -14,17 +15,31 @@ export default async function DemandeInscriptionPage({
   if (!centre) notFound();
 
   return (
-    <div className="mx-auto max-w-2xl">
-      <Link href={`/centre/${slug}`} className="text-sm font-semibold text-teal hover:underline">
-        ← {centre.name}
-      </Link>
-      <h1 className="font-display mt-3 text-4xl font-bold">Demande d&apos;inscription</h1>
-      <p className="mt-2 text-ink/75">
-        Remplissez ce formulaire : {centre.name} reçoit votre demande,
-        vous recontacte, puis inscrit l&apos;élève dans le groupe adapté.
-        {centre.isDemo && " Centre fictif de démonstration : données inventées."}
-      </p>
-      <div className="mt-6 rounded-3xl border border-teal-deep/15 bg-white p-6 shadow-sm sm:p-8">
+    <div className="mx-auto max-w-2xl space-y-6">
+      <div>
+        <Link href={`/centre/${slug}`}
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-royal hover:text-royal-deep hover:underline">
+          <Icon name="arrow" className="h-4 w-4 rotate-180" /> {centre.name}
+        </Link>
+        <div className="mt-3 flex flex-wrap items-center gap-2.5">
+          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-royal text-white">
+            <Icon name="send" />
+          </span>
+          <h1 className="text-3xl font-black tracking-tight text-ink">
+            Demande d&apos;inscription
+          </h1>
+        </div>
+        <p className="mt-3 leading-relaxed text-ink-soft">
+          Remplissez ce formulaire : {centre.name} reçoit votre demande,
+          vous recontacte, puis inscrit l&apos;élève dans le groupe adapté.
+        </p>
+        <p className="mt-3 flex flex-wrap gap-1.5">
+          <Pill tone="royal">Une minute, sans compte</Pill>
+          <Pill tone="emerald">Aucun paiement en ligne</Pill>
+          {centre.isDemo && <Pill tone="amber">Centre fictif de démonstration : données inventées</Pill>}
+        </p>
+      </div>
+      <div className={`${cardCls} p-6 sm:p-8`}>
         <InscriptionForm slug={slug} centreName={centre.name} />
       </div>
     </div>

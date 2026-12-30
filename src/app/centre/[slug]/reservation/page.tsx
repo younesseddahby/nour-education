@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BookingClient } from "@/components/BookingClient";
+import { Icon, Pill } from "@/components/ui";
 import { ensureDemo, getRepo } from "@/lib/db";
 import { bookedSlots } from "@/lib/services";
 
@@ -18,14 +19,26 @@ export default async function ReservationPage({
   return (
     <div className="space-y-6">
       <div>
-        <Link href={`/centre/${slug}`} className="text-sm font-semibold text-teal hover:underline">
-          ← {centre.name}
+        <Link href={`/centre/${slug}`}
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-royal hover:text-royal-deep hover:underline">
+          <Icon name="arrow" className="h-4 w-4 rotate-180" /> {centre.name}
         </Link>
-        <h1 className="font-display mt-2 text-4xl font-bold">Réserver une séance d'essai</h1>
-        <p className="mt-2 text-ink/75">
+        <div className="mt-3 flex flex-wrap items-center gap-2.5">
+          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-aqua text-white">
+            <Icon name="mic" />
+          </span>
+          <h1 className="text-3xl font-black tracking-tight text-ink">
+            Réserver une séance d&apos;essai
+          </h1>
+        </div>
+        <p className="mt-3 max-w-2xl leading-relaxed text-ink-soft">
           Parlez ou écrivez : Sawtna remplit la demande avec vous, corrige
           à tout moment, puis la transmet au centre. Sans compte.
-          {centre.isDemo && " Centre fictif de démonstration."}
+        </p>
+        <p className="mt-3 flex flex-wrap gap-1.5">
+          <Pill tone="aqua">Sawtna · réservation vocale</Pill>
+          <Pill tone="emerald">Gratuit, sans compte</Pill>
+          {centre.isDemo && <Pill tone="amber">Centre fictif de démonstration</Pill>}
         </p>
       </div>
       <BookingClient slug={slug} centreName={centre.name}

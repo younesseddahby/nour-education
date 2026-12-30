@@ -2,13 +2,21 @@
  * Centre de démonstration 100 % fictif (repris de la démo Kalima phase 1 :
  * mêmes groupes, enseignants « Exemple », montants d'exemple étiquetés).
  * Idempotent : créé une seule fois par slug, isolé des centres réels.
+ *
+ * SÉCURITÉ : le seeding ne doit JAMAIS tourner en production par défaut.
+ * Il n'est déclenché que par ensureDemo() (db/index.ts), qui exige le
+ * mode démo (pas de DATABASE_URL) ou SEED_DEMO=true explicite. Le mot
+ * de passe ci-dessous ne sert donc qu'au compte élève fictif de démo.
  */
-import type { Repository } from "./repository";
+import { isUniqueViolation, type Repository } from "./repository";
 
 export const DEMO_SLUG = "centre-kalima-demo";
 export const DEMO_ADMIN_EMAIL = "demo@plateforme-education.local";
 export const DEMO_STUDENT_EMAIL = "eleve@plateforme-education.local";
-/** Mot de passe du compte élève FICTIF de démonstration (affiché dans la démo). */
+/**
+ * Mot de passe du compte élève FICTIF de démonstration (affiché dans la
+ * démo). Ne jamais l'utiliser hors mode démo / SEED_DEMO=true.
+ */
 export const DEMO_STUDENT_PASSWORD = "demo-eleve-2026";
 
 const FIRST_NAMES = [
@@ -64,23 +72,50 @@ function isoPlus(days: number): string {
   return d.toISOString().slice(0, 10);
 }
 
-/** Crée (si absent) le centre démo + son admin démo. Retourne le centre. */
+/** Prochaine date tombant le jour de semaine donné (lundi = 0). */
+function nextWeekdayIso(weekday: number): string {
+  const current = (new Date().getUTCDay() + 6) % 7;
+  return isoPlus((weekday - current + 7) % 7 || 7);
+}
+
+/**
+ * Crée (si absent) le centre démo + son admin démo. Retourne le centre.
+ * Idempotent et tolérant aux courses : deux processus qui seedent en
+ * même temps ne produisent ni doublon ni 500 — le perdant relit le
+ * centre créé par l'autre.
+ */
 export async function ensureDemoCentre(repo: Repository, demoPasswordHash: string) {
   const existing = await repo.findCentreBySlug(DEMO_SLUG);
-  if (existing) return existing;
+  if (existing) {
+    // Centre déjà là : seedé (ou en cours par un autre processus).
+    return existing;
+  }
 
-  const centre = await repo.createCentre({
-    name: "Centre Kalima (fictif)",
-    slug: DEMO_SLUG,
-    city: "Ville fictive",
-    description:
-      "Centre de démonstration : toutes les personnes, groupes et montants sont fictifs. Testez le test de niveau, la réservation vocale et le back-office sans inscription.",
-    isDemo: true,
-  });
-  await repo.createUser({
-    centreId: centre.id, email: DEMO_ADMIN_EMAIL, name: "Admin Démo (fictif)",
-    role: "admin", studentId: null, passwordHash: demoPasswordHash,
-  });
+  let centre;
+  try {
+    centre = await repo.createCentre({
+      name: "Centre Kalima (fictif)",
+      slug: DEMO_SLUG,
+      city: "Ville fictive",
+      description:
+        "Centre de démonstration : toutes les personnes, groupes et montants sont fictifs. Testez le test de niveau, la réservation vocale et le back-office sans inscription.",
+      isDemo: true,
+    });
+  } catch (err) {
+    if (isUniqueViolation(err)) {
+      const raced = await repo.findCentreBySlug(DEMO_SLUG);
+      if (raced) return raced;
+    }
+    throw err;
+  }
+  try {
+    await repo.createUser({
+      centreId: centre.id, email: DEMO_ADMIN_EMAIL, name: "Admin Démo (fictif)",
+      role: "admin", studentId: null, passwordHash: demoPasswordHash,
+    });
+  } catch (err) {
+    if (!isUniqueViolation(err)) throw err; // admin déjà créé par une course
+  }
 
   const teacherIds: string[] = [];
   for (const [name, languages] of TEACHERS) {
@@ -153,7 +188,8 @@ export async function ensureDemoCentre(repo: Repository, demoPasswordHash: strin
     studentName: "Visiteur Exemple", parentName: "",
     phone: "0600000000", email: "",
     detail: { course: "Anglais", level: "Débutant (A1)", day: "jeudi",
-      time: "14:00", note: "Demande fictive de démonstration" },
+      dayDate: nextWeekdayIso(3), time: "14:00",
+      note: "Demande fictive de démonstration" },
     reference: "RES-DEMO01", convertedStudentId: null,
   });
 
@@ -174,9 +210,13 @@ export async function ensureDemoStudentAccount(
   const data = await repo.getCentreData(centre.id);
   const student = data.students[0];
   if (!student) return;
-  await repo.createUser({
-    centreId: centre.id, email: DEMO_STUDENT_EMAIL,
-    name: student.name, role: "eleve", studentId: student.id,
-    passwordHash: demoStudentPasswordHash,
-  });
+  try {
+    await repo.createUser({
+      centreId: centre.id, email: DEMO_STUDENT_EMAIL,
+      name: student.name, role: "eleve", studentId: student.id,
+      passwordHash: demoStudentPasswordHash,
+    });
+  } catch (err) {
+    if (!isUniqueViolation(err)) throw err; // course : déjà créé
+  }
 }

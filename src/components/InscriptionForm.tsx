@@ -2,9 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 
-const inputCls =
-  "w-full rounded-xl border border-teal-deep/25 px-4 py-2.5 focus:border-teal";
-const labelCls = "block text-sm font-semibold mb-1";
+import { btnCls, Field, Icon, inputCls } from "./ui";
 
 const LANGUAGES = [
   "Anglais", "Français", "Espagnol", "Allemand", "Arabe",
@@ -54,68 +52,86 @@ export function InscriptionForm({ slug, centreName }: { slug: string; centreName
 
   if (reference) {
     return (
-      <div className="rounded-2xl bg-teal-soft p-6" role="status">
-        <h2 className="font-display text-2xl font-bold">Demande envoyée ✓</h2>
-        <p className="mt-2 text-sm leading-relaxed">
-          {centreName} a bien reçu votre demande d&apos;inscription
-          (référence <strong>{reference}</strong>). Le centre vous
-          recontactera pour confirmer le groupe et finaliser
-          l&apos;inscription. Aucun paiement n&apos;est demandé en ligne.
+      <div className="rounded-2xl border border-emerald/30 bg-emerald-soft p-6" role="status">
+        <h2 className="flex items-center gap-2 text-xl font-bold tracking-tight text-emerald-deep">
+          <Icon name="check" className="h-5 w-5" /> Demande envoyée
+        </h2>
+        <p className="mt-2 text-sm leading-relaxed text-ink">
+          {centreName} a bien reçu votre demande d&apos;inscription.
+          Votre référence :{" "}
+          <strong className="select-all font-mono tracking-wider">{reference}</strong>.
+          Le centre vous recontactera pour confirmer le groupe et
+          finaliser l&apos;inscription. Aucun paiement n&apos;est demandé en ligne.
         </p>
       </div>
     );
   }
 
   return (
-    <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2" noValidate>
-      <div className="sm:col-span-2">
-        <label className={labelCls} htmlFor="studentName">Nom de l&apos;élève *</label>
-        <input id="studentName" name="studentName" required minLength={2}
-          autoComplete="name" className={inputCls} />
-      </div>
-      <div>
-        <label className={labelCls} htmlFor="birthDate">Date de naissance</label>
-        <input id="birthDate" name="birthDate" type="date" className={inputCls} />
-      </div>
-      <div>
-        <label className={labelCls} htmlFor="age">… ou âge</label>
-        <input id="age" name="age" type="number" min={3} max={99}
-          inputMode="numeric" className={inputCls} placeholder="Ex. 12" />
-      </div>
-      <div>
-        <label className={labelCls} htmlFor="parentName">Nom du parent / tuteur</label>
-        <input id="parentName" name="parentName" autoComplete="name" className={inputCls} />
-      </div>
-      <div>
-        <label className={labelCls} htmlFor="phone">Téléphone *</label>
-        <input id="phone" name="phone" required inputMode="tel"
-          autoComplete="tel" className={inputCls} placeholder="06 12 34 56 78" />
-      </div>
-      <div className="sm:col-span-2">
-        <label className={labelCls} htmlFor="email">E-mail (pour le compte élève, optionnel)</label>
-        <input id="email" name="email" type="email" autoComplete="email" className={inputCls} />
-      </div>
-      <div>
-        <label className={labelCls} htmlFor="language">Langue / matière souhaitée *</label>
-        <select id="language" name="language" className={inputCls} defaultValue="Anglais">
-          {LANGUAGES.map((l) => <option key={l} value={l}>{l}</option>)}
-        </select>
-      </div>
-      <div>
-        <label className={labelCls} htmlFor="level">Niveau déclaré</label>
-        <select id="level" name="level" className={inputCls} defaultValue="Je ne sais pas">
-          {LEVELS.map((l) => <option key={l} value={l}>{l}</option>)}
-        </select>
-      </div>
-      <div className="sm:col-span-2">
-        <label className={labelCls} htmlFor="note">Message (optionnel)</label>
-        <textarea id="note" name="note" rows={3} maxLength={500} className={inputCls}
-          placeholder="Disponibilités, objectif, question…" />
-      </div>
+    <form onSubmit={submit} className="space-y-6" noValidate>
+      <fieldset>
+        <legend className="text-xs font-bold uppercase tracking-[0.1em] text-muted">
+          L&apos;élève
+        </legend>
+        <div className="mt-3 grid gap-4 sm:grid-cols-2">
+          <div className="sm:col-span-2">
+            <Field label="Nom de l'élève *">
+              <input name="studentName" required minLength={2}
+                autoComplete="name" className={inputCls} placeholder="Ex. Sara Benali" />
+            </Field>
+          </div>
+          <Field label="Date de naissance">
+            <input name="birthDate" type="date" className={inputCls} />
+          </Field>
+          <Field label="… ou âge">
+            <input name="age" type="number" min={3} max={99}
+              inputMode="numeric" className={inputCls} placeholder="Ex. 12" />
+          </Field>
+          <Field label="Langue / matière souhaitée *">
+            <select name="language" className={inputCls} defaultValue="Anglais">
+              {LANGUAGES.map((l) => <option key={l} value={l}>{l}</option>)}
+            </select>
+          </Field>
+          <Field label="Niveau déclaré"
+            hint="Pas sûr ? Le test de niveau gratuit vous orientera.">
+            <select name="level" className={inputCls} defaultValue="Je ne sais pas">
+              {LEVELS.map((l) => <option key={l} value={l}>{l}</option>)}
+            </select>
+          </Field>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend className="text-xs font-bold uppercase tracking-[0.1em] text-muted">
+          Le parent / tuteur
+        </legend>
+        <div className="mt-3 grid gap-4 sm:grid-cols-2">
+          <Field label="Nom du parent / tuteur">
+            <input name="parentName" autoComplete="name" className={inputCls} />
+          </Field>
+          <Field label="Téléphone *">
+            <input name="phone" required inputMode="tel"
+              autoComplete="tel" className={inputCls} placeholder="06 12 34 56 78" />
+          </Field>
+          <div className="sm:col-span-2">
+            <Field label="E-mail (pour le compte élève, optionnel)">
+              <input name="email" type="email" autoComplete="email" className={inputCls}
+                placeholder="parent@exemple.ma" />
+            </Field>
+          </div>
+          <div className="sm:col-span-2">
+            <Field label="Message (optionnel)">
+              <textarea name="note" rows={3} maxLength={500} className={inputCls}
+                placeholder="Disponibilités, objectif, question…" />
+            </Field>
+          </div>
+        </div>
+      </fieldset>
+
       {/* Honeypot anti-robot : invisible pour les humains */}
       <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true"
         className="hidden" />
-      <label className="flex items-start gap-2 text-sm sm:col-span-2">
+      <label className="flex items-start gap-2 text-sm text-ink-soft">
         <input name="consent" type="checkbox" required className="mt-1" />
         <span>
           J&apos;accepte que {centreName} utilise ces informations pour
@@ -123,14 +139,18 @@ export function InscriptionForm({ slug, centreName }: { slug: string; centreName
         </span>
       </label>
       {error && (
-        <p role="alert" className="rounded-xl bg-red-50 px-4 py-2 text-sm text-red-800 sm:col-span-2">
-          {error}
+        <p role="alert" className="flex items-start gap-2 rounded-xl bg-rose-soft px-4 py-2.5 text-sm font-medium text-rose-deep">
+          <Icon name="alert" className="mt-0.5 h-4 w-4 shrink-0" /> {error}
         </p>
       )}
-      <button disabled={busy}
-        className="rounded-full bg-teal-deep py-3 font-semibold text-white hover:bg-teal disabled:opacity-60 sm:col-span-2">
+      <button disabled={busy} className={`${btnCls} w-full py-3`}>
         {busy ? "Envoi…" : "Envoyer ma demande d'inscription"}
+        {!busy && <Icon name="send" className="h-4 w-4" />}
       </button>
+      <p className="text-center text-xs text-muted">
+        Sans compte et sans paiement en ligne : le centre vous recontacte
+        pour confirmer le groupe.
+      </p>
     </form>
   );
 }

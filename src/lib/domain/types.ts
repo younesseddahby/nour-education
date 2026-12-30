@@ -10,6 +10,7 @@ export interface Centre {
   description: string;
   isDemo: boolean;
   createdAt: string;
+  updatedAt: string;
 }
 
 export interface User {
@@ -22,13 +23,16 @@ export interface User {
   studentId: string | null;
   passwordHash: string;
   createdAt: string;
+  updatedAt: string;
 }
 
 export interface Session {
   id: string; // sha256 du jeton (le jeton brut ne vit que dans le cookie)
   userId: string;
-  expiresAt: string;
+  expiresAt: string; // expiration absolue (7 jours)
   createdAt: string;
+  /** Dernière activité : expiration d'inactivité à 48 h (voir auth.ts). */
+  lastSeenAt: string;
 }
 
 export interface Teacher {
@@ -37,6 +41,8 @@ export interface Teacher {
   name: string;
   languages: string[];
   email: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface Group {
@@ -48,6 +54,10 @@ export interface Group {
   teacherId: string | null;
   room: string;
   capacity: number;
+  /** Mensualité du groupe (saisie par l'admin) ; null = pas de génération auto. */
+  monthlyFee: number | null;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface Student {
@@ -58,6 +68,14 @@ export interface Student {
   phone: string;
   enrolledOn: string; // YYYY-MM-DD
   source: "manuel" | "test" | "reservation" | "inscription" | "demo";
+  parentName: string;
+  parentPhone: string;
+  parentEmail: string;
+  birthdate: string | null; // YYYY-MM-DD
+  /** Archivage doux : non null = élève archivé (exclu de getCentreData). */
+  archivedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface Slot {
@@ -75,6 +93,8 @@ export interface Attendance {
   studentId: string;
   sessionDate: string; // YYYY-MM-DD
   present: boolean;
+  /** Séance précise (plusieurs séances/jour) ; null = relevé du jour. */
+  slotId: string | null;
 }
 
 export interface Payment {
@@ -83,9 +103,18 @@ export interface Payment {
   studentId: string;
   /** Montant toujours saisi par l'utilisateur : aucun tarif imposé. */
   amount: number;
+  /** Total déjà versé (paiements partiels) ; 0 ≤ amountPaid ≤ amount. */
+  amountPaid: number;
   label: string;
   dueDate: string;
+  /** Date du solde complet ; null tant qu'il reste un solde. */
   paidOn: string | null;
+  /** "YYYY-MM" si généré depuis la mensualité du groupe (idempotence). */
+  monthKey: string | null;
+  /** Suppression douce : non null = supprimé (exclu de getCentreData). */
+  deletedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export type LeadKind = "test" | "reservation" | "inscription";
@@ -105,6 +134,7 @@ export interface Lead {
   reference: string;
   convertedStudentId: string | null;
   createdAt: string;
+  updatedAt: string;
 }
 
 /** Vue strictement limitée d'un élève connecté (espace élève). */
@@ -117,7 +147,11 @@ export interface StudentSpace {
   payments: Payment[];
 }
 
-/** Vue complète d'un centre, utilisée par les moteurs d'alertes/dashboard. */
+/**
+ * Vue complète d'un centre, utilisée par les moteurs d'alertes/dashboard.
+ * Les élèves archivés et les paiements supprimés (soft-delete) en sont
+ * exclus par le repository.
+ */
 export interface CentreData {
   teachers: Teacher[];
   groups: Group[];

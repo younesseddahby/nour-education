@@ -20,8 +20,10 @@ import { POST as demoStudentPost } from "@/app/api/demo/eleve/route";
 (globalThis as typeof globalThis & { React: typeof React }).React = React;
 
 describe("confidentialité publique et footer", () => {
-  it("la page d'accueil ne liste aucun centre ni démo", () => {
-    const html = renderToStaticMarkup(createElement(HomePage));
+  it("la page d'accueil ne liste aucun centre ni démo", async () => {
+    const html = renderToStaticMarkup(
+      await HomePage({ searchParams: Promise.resolve({}) }),
+    );
     expect(html).not.toContain("Centres sur la plateforme");
     expect(html).not.toContain("Zix");
     expect(html.toLowerCase()).not.toContain("démo");

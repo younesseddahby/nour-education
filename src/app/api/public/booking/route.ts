@@ -1,11 +1,14 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { ensureDemo, getRepo } from "@/lib/db";
+import { BookingConflictError } from "@/lib/db/repository";
 import { normalizePhone } from "@/lib/domain/manara";
 import {
   ALL_SLOTS, BOOKING_LEVELS, COURSES, DAYS, DEMO_FULL_SLOTS, makeReference,
 } from "@/lib/domain/sawtna";
-import { bookedSlots, clientKey, rateLimit } from "@/lib/services";
+import {
+  bookedSlots, clientKey, rateLimit, validateBookingDate,
+} from "@/lib/services";
 
 const schema = z.object({
   slug: z.string().min(1).max(60),
@@ -22,8 +25,10 @@ const schema = z.object({
 
 /**
  * Réservation vocale/écrite publique (sans compte) : validation serveur
- * complète (cours, jour, créneau encore libre), puis demande visible
- * dans le back-office du centre.
+ * complète (cours, jour, date future cohérente avec le jour, créneau
+ * encore libre à CETTE date), puis demande visible dans le back-office.
+ * Le double-booking est aussi bloqué en base (index unique partiel sur
+ * centre + date + heure) : une course perdue répond 409, jamais 500.
  */
 export async function POST(req: Request) {
   await ensureDemo();
@@ -41,6 +46,11 @@ export async function POST(req: Request) {
       !(d.day in DAYS) || !ALL_SLOTS.includes(d.time)) {
     return NextResponse.json({ error: "Cours, niveau, jour ou heure invalide." }, { status: 400 });
   }
+  const dateCheck = validateBookingDate(d.day, d.dayDate);
+  if (!dateCheck.ok) {
+    return NextResponse.json({ error: dateCheck.error }, { status: 400 });
+  }
+  const dayDate = dateCheck.dayDate;
   const phone = normalizePhone(d.phone);
   if (!phone) {
     return NextResponse.json(
@@ -52,23 +62,33 @@ export async function POST(req: Request) {
 
   const booked = await bookedSlots(repo, centre.id);
   const full = centre.isDemo ? DEMO_FULL_SLOTS : new Set<string>();
-  if (booked.has(`${d.day}|${d.time}`) || full.has(`${d.day}|${d.time}`)) {
+  if (booked.has(`${dayDate}|${d.time}`) || booked.has(`${d.day}|${d.time}`) ||
+      full.has(`${d.day}|${d.time}`)) {
     return NextResponse.json(
       { error: "Ce créneau vient d'être réservé. Choisissez une autre heure." },
       { status: 409 });
   }
 
   const reference = makeReference("RES",
-    `${centre.id}|${d.course}|${d.day}|${d.time}|${d.name}|${phone}`);
-  await repo.createLead(centre.id, {
-    kind: "reservation", status: "nouveau",
-    studentName: d.name, parentName: "", phone, email: "",
-    detail: {
-      course: COURSES[d.course][0], courseKey: d.course,
-      level: BOOKING_LEVELS[d.level][0], levelKey: d.level,
-      day: d.day, dayDate: d.dayDate, time: d.time,
-    },
-    reference, convertedStudentId: null,
-  });
-  return NextResponse.json({ reference });
+    `${centre.id}|${d.course}|${dayDate}|${d.time}|${d.name}|${phone}`);
+  try {
+    await repo.createLead(centre.id, {
+      kind: "reservation", status: "nouveau",
+      studentName: d.name, parentName: "", phone, email: "",
+      detail: {
+        course: COURSES[d.course][0], courseKey: d.course,
+        level: BOOKING_LEVELS[d.level][0], levelKey: d.level,
+        day: d.day, dayDate, time: d.time,
+      },
+      reference, convertedStudentId: null,
+    });
+  } catch (err) {
+    if (err instanceof BookingConflictError) {
+      return NextResponse.json(
+        { error: "Ce créneau vient d'être réservé. Choisissez une autre heure." },
+        { status: 409 });
+    }
+    throw err;
+  }
+  return NextResponse.json({ reference, dayDate });
 }

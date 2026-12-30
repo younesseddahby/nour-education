@@ -29,25 +29,25 @@ describe("Kalima — moteur phase 1 porté", () => {
   const today = "2026-12-26";
   function fixture(): CentreData {
     const d = emptyData();
-    d.teachers.push({ id: "t1", centreId: "c", name: "Mme X", languages: ["Anglais"], email: "" });
+    d.teachers.push({ id: "t1", centreId: "c", name: "Mme X", languages: ["Anglais"], email: "", createdAt: "", updatedAt: "" });
     d.groups.push(
-      { id: "g1", centreId: "c", name: "Anglais A1", language: "Anglais", level: "A1", teacherId: "t1", room: "Salle 1", capacity: 2 },
-      { id: "g2", centreId: "c", name: "Anglais A2", language: "Anglais", level: "A2", teacherId: "t1", room: "Salle 1", capacity: 10 },
+      { id: "g1", centreId: "c", name: "Anglais A1", language: "Anglais", level: "A1", teacherId: "t1", room: "Salle 1", capacity: 2, monthlyFee: null, createdAt: "", updatedAt: "" },
+      { id: "g2", centreId: "c", name: "Anglais A2", language: "Anglais", level: "A2", teacherId: "t1", room: "Salle 1", capacity: 10, monthlyFee: null, createdAt: "", updatedAt: "" },
     );
     d.students.push(
-      { id: "s1", centreId: "c", name: "Sara Exemple", groupId: "g1", phone: "", enrolledOn: "2026-09-01", source: "manuel" },
-      { id: "s2", centreId: "c", name: "Omar Exemple", groupId: "g1", phone: "", enrolledOn: "2026-09-01", source: "manuel" },
+      { id: "s1", centreId: "c", name: "Sara Exemple", groupId: "g1", phone: "", enrolledOn: "2026-09-01", source: "manuel", parentName: "", parentPhone: "", parentEmail: "", birthdate: null, archivedAt: null, createdAt: "", updatedAt: "" },
+      { id: "s2", centreId: "c", name: "Omar Exemple", groupId: "g1", phone: "", enrolledOn: "2026-09-01", source: "manuel", parentName: "", parentPhone: "", parentEmail: "", birthdate: null, archivedAt: null, createdAt: "", updatedAt: "" },
     );
     d.slots.push(
       { id: "sl1", centreId: "c", groupId: "g1", weekday: 0, start: "09:00", end: "11:00" },
       { id: "sl2", centreId: "c", groupId: "g2", weekday: 0, start: "10:00", end: "12:00" },
     );
     for (let i = 0; i < 3; i++) {
-      d.attendance.push({ id: `a${i}`, centreId: "c", studentId: "s1", sessionDate: `2026-12-0${i + 1}`, present: false });
+      d.attendance.push({ id: `a${i}`, centreId: "c", studentId: "s1", sessionDate: `2026-12-0${i + 1}`, present: false, slotId: null });
     }
     d.payments.push(
-      { id: "p1", centreId: "c", studentId: "s1", amount: 500, label: "", dueDate: "2026-12-20", paidOn: null },
-      { id: "p2", centreId: "c", studentId: "s2", amount: 500, label: "", dueDate: "2026-12-01", paidOn: "2026-11-30" },
+      { id: "p1", centreId: "c", studentId: "s1", amount: 500, amountPaid: 0, label: "", dueDate: "2026-12-20", paidOn: null, monthKey: null, deletedAt: null, createdAt: "", updatedAt: "" },
+      { id: "p2", centreId: "c", studentId: "s2", amount: 500, amountPaid: 500, label: "", dueDate: "2026-12-01", paidOn: "2026-11-30", monthKey: null, deletedAt: null, createdAt: "", updatedAt: "" },
     );
     return d;
   }

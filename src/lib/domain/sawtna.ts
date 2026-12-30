@@ -8,24 +8,24 @@
  */
 
 export const COURSES: Record<string, [string, string[]]> = {
-  anglais: ["Anglais", ["english", "anglais", "ingliziya", "lingliziya"]],
-  francais: ["Français", ["français", "francais", "faransiya", "lfaransiya"]],
-  espagnol: ["Espagnol", ["espagnol", "spanish", "spaniya", "sbanyouliya"]],
-  allemand: ["Allemand", ["allemand", "german", "almaniya", "lalmaniya"]],
+  anglais: ["Anglais", ["english", "anglais", "ingliziya", "lingliziya", "الإنجليزية", "الانجليزية", "انجليزية"]],
+  francais: ["Français", ["français", "francais", "faransiya", "lfaransiya", "الفرنسية", "فرنسية"]],
+  espagnol: ["Espagnol", ["espagnol", "spanish", "spaniya", "sbanyouliya", "الإسبانية", "الاسبانية", "اسبانية"]],
+  allemand: ["Allemand", ["allemand", "german", "almaniya", "lalmaniya", "الألمانية", "الالمانية", "المانية"]],
 };
 export const BOOKING_LEVELS: Record<string, [string, string[]]> = {
-  debutant: ["Débutant (A1)", ["débutant", "debutant", "je débute", "je commence", "zéro", "zero", "a1", "mubtadi", "yallah bdina"]],
-  elementaire: ["Élémentaire (A2)", ["élémentaire", "elementaire", "a2", "un peu", "chwiya", "quelques bases"]],
-  intermediaire: ["Intermédiaire (B1-B2)", ["intermédiaire", "intermediaire", "moyen", "b1", "b2", "mzyan chwiya"]],
-  avance: ["Avancé (C1)", ["avancé", "avance", "c1", "courant", "fluent", "très bon", "tres bon"]],
+  debutant: ["Débutant (A1)", ["débutant", "debutant", "je débute", "je commence", "zéro", "zero", "a1", "mubtadi", "yallah bdina", "مبتدئ", "مبتدئة"]],
+  elementaire: ["Élémentaire (A2)", ["élémentaire", "elementaire", "a2", "un peu", "chwiya", "quelques bases", "شوية"]],
+  intermediaire: ["Intermédiaire (B1-B2)", ["intermédiaire", "intermediaire", "moyen", "b1", "b2", "mzyan chwiya", "متوسط"]],
+  avance: ["Avancé (C1)", ["avancé", "avance", "c1", "courant", "fluent", "très bon", "tres bon", "متقدم"]],
 };
 export const DAYS: Record<string, [number, string[]]> = {
-  lundi: [0, ["lundi", "tnin", "letnin", "ltnin"]],
-  mardi: [1, ["mardi", "tlat", "tleta", "ltlat"]],
-  mercredi: [2, ["mercredi", "larba3", "larbaa", "larbe3"]],
-  jeudi: [3, ["jeudi", "lkhmis", "khmis", "lkhames"]],
-  vendredi: [4, ["vendredi", "jem3a", "jemaa", "ljom3a"]],
-  samedi: [5, ["samedi", "sebt", "sabt", "ssebt"]],
+  lundi: [0, ["lundi", "tnin", "letnin", "ltnin", "الاثنين", "الإثنين"]],
+  mardi: [1, ["mardi", "tlat", "tleta", "ltlat", "الثلاثاء"]],
+  mercredi: [2, ["mercredi", "larba3", "larbaa", "larbe3", "الأربعاء", "الاربعاء"]],
+  jeudi: [3, ["jeudi", "lkhmis", "khmis", "lkhames", "الخميس"]],
+  vendredi: [4, ["vendredi", "jem3a", "jemaa", "ljom3a", "الجمعة"]],
+  samedi: [5, ["samedi", "sebt", "sabt", "ssebt", "السبت"]],
 };
 export const ALL_SLOTS = ["09:00", "10:30", "14:00", "15:30", "17:00", "18:30"];
 /** Créneaux fictifs « complets » de la démo phase 1 (centre démo uniquement). */
@@ -34,10 +34,19 @@ export const DEMO_FULL_SLOTS = new Set([
   "vendredi|15:30", "samedi|09:00", "samedi|10:30",
 ]);
 
+/**
+ * Créneaux libres d'un jour. `booked` accepte les clés datées
+ * « YYYY-MM-DD|HH:MM » (avec dayDate) et les anciennes clés
+ * « jour|HH:MM » ; `full` reste en clés jour (démo fictive).
+ */
 export function availableSlots(
   day: string, booked: Set<string> = new Set(), full: Set<string> = new Set(),
+  dayDate?: string | null,
 ): string[] {
-  return ALL_SLOTS.filter((s) => !full.has(`${day}|${s}`) && !booked.has(`${day}|${s}`));
+  return ALL_SLOTS.filter((s) =>
+    !full.has(`${day}|${s}`) &&
+    !booked.has(`${day}|${s}`) &&
+    !(dayDate && booked.has(`${dayDate}|${s}`)));
 }
 
 export type BookingState =
@@ -69,8 +78,11 @@ type Field = (typeof FIELD_ORDER)[number];
 export function normalize(text: string): string {
   return text.toLowerCase().normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[\u064b-\u065f\u0640]/g, "") // voyelles/hamza/tatweel arabes
+    .replace(/[أإآ]/g, "ا").replace(/ى/g, "ي")
     .replace(/['’]/g, " ")
-    .replace(/[^a-z0-9+: ]/g, " ")
+    // L'arabe (noms, jours, cours) est conservé, pas effacé.
+    .replace(/[^a-z0-9+:\u0600-\u06ff ]/g, " ")
     .replace(/\s+/g, " ").trim();
 }
 
@@ -86,49 +98,145 @@ function matchAlias(norm: string, table: Record<string, [string, string[]]>): st
 
 const DIGIT_WORDS: Record<string, string> = {
   zero: "0", un: "1", une: "1", deux: "2", trois: "3", quatre: "4",
-  cinq: "5", six: "6", sept: "7", huit: "8", neuf: "9", sifr: "0",
-  wahed: "1", jouj: "2", tlata: "3", reb3a: "4", khamsa: "5",
-  setta: "6", seb3a: "7", tmanya: "8", tes3oud: "9",
+  cinq: "5", six: "6", sept: "7", huit: "8", neuf: "9",
+  // Darija translittérée
+  sifr: "0", wahed: "1", wahd: "1", jouj: "2", joj: "2", tlata: "3",
+  reb3a: "4", arba3a: "4", khamsa: "5", setta: "6", stta: "6",
+  seb3a: "7", sb3a: "7", tmanya: "8", tmenya: "8", tes3oud: "9",
+  ts3oud: "9", tes3a: "9",
+  // Arabe (script)
+  "صفر": "0", "واحد": "1", "اثنان": "2", "اثنين": "2", "ثلاثة": "3",
+  "أربعة": "4", "اربعة": "4", "خمسة": "5", "ستة": "6", "سبعة": "7",
+  "ثمانية": "8", "تسعة": "9",
+};
+/** Paires dictées à la française : « douze » = 12, « soixante dix » = 70. */
+const PAIR_WORDS: Record<string, string> = {
+  dix: "10", onze: "11", douze: "12", treize: "13", quatorze: "14",
+  quinze: "15", seize: "16", vingt: "20", trente: "30", quarante: "40",
+  cinquante: "50", soixante: "60",
 };
 const HOUR_WORDS: Record<string, number> = {
+  une: 1, deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7,
   huit: 8, neuf: 9, dix: 10, onze: 11, douze: 12, treize: 13,
   quatorze: 14, quinze: 15, seize: 16, "dix sept": 17, "dix-sept": 17,
   "dix huit": 18, "dix-huit": 18, "dix neuf": 19, "dix-neuf": 19,
   vingt: 20, jouj: 14,
 };
+const MINUTE_WORDS: Record<string, number> = {
+  quinze: 15, trente: 30, "quarante cinq": 45, "quarante-cinq": 45,
+};
+
+const fmtTime = (hour: number, minute: number) =>
+  `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
+
+/** Minutes dictées après l'heure : « et quart », « et demie », « moins le quart »… */
+function spokenMinutes(norm: string): { minute: number; minusHour: boolean } | null {
+  if (/moins le quart/.test(norm)) return { minute: 45, minusHour: true };
+  if (/et quart/.test(norm)) return { minute: 15, minusHour: false };
+  if (/et demie?/.test(norm)) return { minute: 30, minusHour: false };
+  for (const [word, minute] of Object.entries(MINUTE_WORDS)
+    .sort((a, b) => b[0].length - a[0].length)) {
+    if (new RegExp(`\\b${word.replace("-", "[- ]")}\\b`).test(norm)) {
+      return { minute, minusHour: false };
+    }
+  }
+  return null;
+}
 
 export function extractTime(norm: string): string | null {
-  if (/(?<!apres )\bmidi\b/.test(norm)) return "12:00";
-  let m = norm.match(/\b(\d{1,2})\s*(?:h|:)\s*(\d{2})?\b/);
+  const pm = /apres midi|soir|pm/.test(norm);
+  if (/(?<!apres )\bmidi\b/.test(norm)) {
+    const spoken = spokenMinutes(norm);
+    if (spoken?.minusHour) return fmtTime(11, 45);
+    return fmtTime(12, spoken?.minute ?? 0);
+  }
+  let m = norm.match(/\b(\d{1,2})\s*(?:h|:)\s*(\d{1,2})?\b/);
   if (m) {
     let hour = Number(m[1]);
     const minute = Number(m[2] ?? 0);
-    if (hour < 12 && /apres midi|soir|pm/.test(norm)) hour += 12;
-    if (hour <= 23 && (minute === 0 || minute === 30)) {
-      return `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
-    }
+    if (hour < 12 && pm) hour += 12;
+    if (hour <= 23 && minute <= 59) return fmtTime(hour, minute);
     return null;
   }
   m = norm.match(/\b(\d{1,2})\s*heures?\b/);
   if (m) {
     let hour = Number(m[1]);
-    if (hour < 12 && /apres midi|soir|pm/.test(norm)) hour += 12;
-    if (hour <= 23) return `${String(hour).padStart(2, "0")}:00`;
+    if (hour < 12 && pm) hour += 12;
+    const spoken = spokenMinutes(norm);
+    if (spoken?.minusHour) hour -= 1;
+    if (hour >= 0 && hour <= 23) return fmtTime(hour, spoken?.minute ?? 0);
     return null;
   }
-  for (const [word, hour] of Object.entries(HOUR_WORDS)
+  for (const [word, hourBase] of Object.entries(HOUR_WORDS)
     .sort((a, b) => b[0].length - a[0].length)) {
     const re = new RegExp(`\\b${word.replace("-", "[- ]")}\\s*(?:heures?|h)\\b`);
-    if (re.test(norm)) return `${String(hour).padStart(2, "0")}:00`;
+    if (re.test(norm)) {
+      const spoken = spokenMinutes(norm);
+      // Petites heures dictées (« deux heures ») : seulement avec un
+      // contexte horaire, sinon c'est une durée (« cours de deux heures »).
+      if (hourBase < 8 && !pm && !spoken &&
+          !new RegExp(`\\ba ${word.replace("-", "[- ]")}\\b`).test(norm)) {
+        continue;
+      }
+      let hour = hourBase;
+      if (hour < 12 && pm) hour += 12;
+      if (spoken?.minusHour) hour -= 1;
+      if (hour >= 0 && hour <= 23) return fmtTime(hour, spoken?.minute ?? 0);
+      return null;
+    }
   }
   return null;
 }
 
+/**
+ * Numéro dicté : chiffres, mots-chiffres français/darija/arabe, paires
+ * (« zero six douze trente quatre cinquante six soixante dix huit »),
+ * mélanges (« 06 douze… ») et chiffres arabo-indiens (٠١٢٣).
+ */
 export function extractPhone(raw: string): string | null {
-  let digits = raw.replace(/\D/g, "");
-  if (digits.length < 9) {
-    const spoken = normalize(raw).split(" ")
-      .filter((w) => w in DIGIT_WORDS).map((w) => DIGIT_WORDS[w]).join("");
+  const western = raw.replace(/[\u0660-\u0669]/g,
+    (c) => String(c.charCodeAt(0) - 0x0660));
+  let digits = western.replace(/\D/g, "");
+  if (digits.length < 9 || !/^0[67]\d{8}$/.test(
+    digits.startsWith("212") && digits.length === 12
+      ? "0" + digits.slice(3) : digits)) {
+    const tokens = normalize(western).split(" ").filter(Boolean);
+    let spoken = "";
+    for (let i = 0; i < tokens.length; i++) {
+      const w = tokens[i];
+      const next = tokens[i + 1];
+      if (/^\d+$/.test(w)) { spoken += w; continue; }
+      // Composés français : soixante-dix (70), quatre-vingt(-dix) (80/90),
+      // dix-sept/huit/neuf (17/18/19), vingt/tente… + unité (21…).
+      if (w === "soixante" && next === "dix") {
+        const unit = tokens[i + 2];
+        if (unit && ["sept", "huit", "neuf"].includes(unit)) {
+          spoken += `7${DIGIT_WORDS[unit]}`; i += 2;
+        } else { spoken += "70"; i++; }
+        continue;
+      }
+      if (w === "quatre" && next === "vingt") {
+        const third = tokens[i + 2];
+        if (third === "dix") {
+          const unit = tokens[i + 3];
+          if (unit && ["sept", "huit", "neuf"].includes(unit)) {
+            spoken += `9${DIGIT_WORDS[unit]}`; i += 3;
+          } else { spoken += "90"; i += 2; }
+        } else if (third && third in DIGIT_WORDS && DIGIT_WORDS[third] !== "0") {
+          spoken += `8${DIGIT_WORDS[third]}`; i += 2;
+        } else { spoken += "80"; i++; }
+        continue;
+      }
+      if (w === "dix" && next && ["sept", "huit", "neuf"].includes(next)) {
+        spoken += `1${DIGIT_WORDS[next]}`; i++; continue;
+      }
+      if (w in PAIR_WORDS && next && next in DIGIT_WORDS &&
+          PAIR_WORDS[w].endsWith("0") && DIGIT_WORDS[next] !== "0") {
+        spoken += PAIR_WORDS[w][0] + DIGIT_WORDS[next]; i++; continue;
+      }
+      if (w in PAIR_WORDS) { spoken += PAIR_WORDS[w]; continue; }
+      if (w in DIGIT_WORDS) { spoken += DIGIT_WORDS[w]; continue; }
+    }
     if (spoken.length >= 9) digits = spoken;
   }
   if (digits.startsWith("212") && digits.length === 12) digits = "0" + digits.slice(3);
@@ -139,14 +247,20 @@ const NAME_STOPWORDS = new Set([
   "je", "veux", "voudrais", "reserver", "cours", "rendez", "vous", "merci",
   "bonjour", "salam", "oui", "non", "plutot", "bghit", "ana", "smiti",
   "mon", "nom", "est", "appelle", "m",
+  "اسمي", "أنا", "انا", "مرحبا", "السلام", "عليكم", "شكرا",
 ]);
 
+const NAME_WORD = /^[A-Za-zÀ-ÿ\u0600-\u06ff' -]+$/;
+
 function cleanName(candidate: string): string | null {
-  let words = candidate.trim().replace(/^[ .,!]+|[ .,!]+$/g, "").split(/\s+/).filter(Boolean);
+  let words = candidate.trim().replace(/^[ .,!،؛]+|[ .,!،؛]+$/g, "").split(/\s+/).filter(Boolean);
   words = words.filter((w) => !NAME_STOPWORDS.has(normalize(w))).slice(0, 3);
   if (words.length === 0 || words.some((w) => w.length < 2)) return null;
-  if (!words.every((w) => /^[A-Za-zÀ-ÿ' -]+$/.test(w))) return null;
-  return words.map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(" ");
+  if (!words.every((w) => NAME_WORD.test(w))) return null;
+  // L'arabe n'a pas de casse : on le laisse tel quel.
+  return words.map((w) => /[\u0600-\u06ff]/.test(w)
+    ? w
+    : w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(" ");
 }
 
 export function extractName(raw: string): string | null {
@@ -155,6 +269,8 @@ export function extractName(raw: string): string | null {
     /mon nom est\s+([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ' -]{1,40})/i,
     /(?:ana\s+)?smiti\s+([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ' -]{1,40})/i,
     /c[' ]est\s+([A-ZÀ-Þ][A-Za-zÀ-ÿ' -]{1,40})/,
+    // Arabe : « اسمي سارة بنعلي », « أنا يوسف », « سميتي … » (darija)
+    /(?:اسمي|سميتي|أنا|انا)\s+([\u0600-\u06ff][\u0600-\u06ff' -]{1,40})/,
   ];
   for (const pat of patterns) {
     const m = raw.match(pat);
@@ -167,8 +283,8 @@ export function extractName(raw: string): string | null {
 }
 
 function bareName(raw: string): string | null {
-  const cleaned = raw.trim().replace(/^[ .,!]+|[ .,!]+$/g, "");
-  if (cleaned.split(/\s+/).length <= 3 && /^[A-Za-zÀ-ÿ' -]+$/.test(cleaned)) {
+  const cleaned = raw.trim().replace(/^[ .,!،؛]+|[ .,!،؛]+$/g, "");
+  if (cleaned.split(/\s+/).length <= 3 && NAME_WORD.test(cleaned)) {
     return cleanName(cleaned);
   }
   return null;
@@ -176,10 +292,11 @@ function bareName(raw: string): string | null {
 
 const YES = new Set(["oui", "ouais", "daccord", "d accord", "parfait", "confirme",
   "je confirme", "cest bon", "c est bon", "ok", "wakha", "ah", "iyeh",
-  "exactement", "volontiers"]);
-const NO = new Set(["non", "pas", "jamais", "la", "lla", "annuler", "annule"]);
+  "exactement", "volontiers", "نعم", "ايه", "إيه", "واخا", "مزيان"]);
+const NO = new Set(["non", "pas", "jamais", "la", "lla", "annuler", "annule",
+  "لا", "لالا"]);
 const CORRECTION_HINTS = ["plutot", "non", "change", "changer", "modifie",
-  "modifier", "remplace", "au lieu", "beddel"];
+  "modifier", "remplace", "au lieu", "beddel", "بدل", "لا"];
 
 export function bookingSummary(b: Booking): string {
   const parts: string[] = [];
@@ -205,7 +322,10 @@ export function bookingSummary(b: Booking): string {
 
 export interface EngineOptions {
   centreName: string;
-  /** Créneaux déjà réservés, clés « jour|HH:MM » (depuis la base). */
+  /**
+   * Créneaux déjà réservés (depuis la base) : clés datées
+   * « YYYY-MM-DD|HH:MM », anciennes clés « jour|HH:MM » acceptées.
+   */
   booked?: Set<string>;
   /** Créneaux fictifs complets (démo uniquement). */
   fullSlots?: Set<string>;
@@ -225,7 +345,13 @@ export class BookingEngine {
   }
 
   private slots(day: string): string[] {
-    return availableSlots(day, this.opts.booked ?? new Set(), this.opts.fullSlots ?? new Set());
+    // Daté : la réservation du jeudi prochain ne bloque pas les autres jeudis.
+    const dayDate = this.booking.day === day
+      ? this.booking.dayDate
+      : this.nextDate(day);
+    return availableSlots(
+      day, this.opts.booked ?? new Set(), this.opts.fullSlots ?? new Set(),
+      dayDate);
   }
 
   start(): Reply {
@@ -321,9 +447,15 @@ export class BookingEngine {
     const plus = (days: number) => {
       const d = new Date(this.today); d.setDate(d.getDate() + days); return d;
     };
-    if (/\b(aujourd hui|lyoum)\b/.test(norm)) return this.dayName(this.today);
-    if (/\bapres demain\b/.test(norm)) return this.dayName(plus(2));
-    if (/\b(demain|ghedda|ghadda)\b/.test(norm)) return this.dayName(plus(1));
+    if (/\b(aujourd hui|lyoum)\b/.test(norm) || norm.includes("اليوم")) {
+      return this.dayName(this.today);
+    }
+    if (/\bapres demain\b/.test(norm) || norm.includes("بعد غد")) {
+      return this.dayName(plus(2));
+    }
+    if (/\b(demain|ghedda|ghadda)\b/.test(norm) || norm.includes("غدا")) {
+      return this.dayName(plus(1));
+    }
     return matchAlias(norm, Object.fromEntries(
       Object.entries(DAYS).map(([k, v]) => [k, [k, v[1]]]),
     ) as Record<string, [string, string[]]>);
@@ -396,7 +528,8 @@ export class BookingEngine {
       this.misses = 0;
       return this.advance(this.ack(changed), "time_unavailable" in changed);
     }
-    if (YES.has(norm) || /\b(oui|confirme|wakha|iyeh)\b/.test(norm)) {
+    if (YES.has(norm) || /\b(oui|confirme|wakha|iyeh)\b/.test(norm) ||
+        norm.includes("نعم") || norm.includes("واخا")) {
       this.state = "done";
       const summary = bookingSummary(b);
       return { state: this.state, understood: true, booking: b, options: [],
